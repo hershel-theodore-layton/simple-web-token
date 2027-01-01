@@ -84,12 +84,11 @@ claims separate from user-supplied claims. Signing serializes and signs its
 input; it does not validate reserved claims. For example, signing a claim named
 `HMACSHA256` produces a token that validation rejects.
 
-### SHA-256 implementations
+### SHA-256
 
-Both `SimpleWebToken\sha256_pure()` and `SimpleWebToken\sha256_native()` can
-be called from a pure context on HHVM 25 and 26. The default implementation
-uses Hack. Pass `SimpleWebToken\sha256_native<>` to use HHVM's built-in
-`hash()` function.
+Both `SimpleWebToken\sha256_pure()` and `SimpleWebToken\sha256_native()` use
+HHVM's built-in `hash()` and return the raw 32-byte digest. Both are pure.
+Existing callers can keep using either name.
 
 ### License
 
@@ -108,13 +107,6 @@ The Simple Web Token specification has been authored by:
 
 - Dick Hardt (dick.hardt@microsoft.com), Editor
 - Yaron Goland (yarong@microsoft.com)
-
-The implementation of SHA-256 in Hack was heavily based on amosnier's C implementation.
-This Hack implementation can be found [here](https://github.com/hershel-theodore-layton/simple-web-token/blob/master/src/_Private/sha256.c.hack).
-The implementation in C can be found [here](https://github.com/amosnier/sha-2/tree/b29613850d6e54e7159197ef42c7d22d012b6367).
-The C code is licensed under `The Unlicense` or `BSD-0-Clause` at your option.
-Both licenses are public-domain equivalents and do not require attribution.
-Thank you, Amosnier. Porting it was a pleasant experience.
 
 I believe I have met the requirements imposed on me by the third-party licenses.
 If you spot a violation of any third-party licenses under this GitHub namespace,

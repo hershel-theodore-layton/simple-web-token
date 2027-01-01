@@ -30,17 +30,17 @@ function hash_hmac(
   string $data,
   TSecretKey $key,
 )[ctx $hash_func]: string {
-  if (Str\length($key) > _Private\SIZE_OF_SHA_256_CHUNK) {
+  $block_size = 64;
+  if (Str\length($key) > $block_size) {
     $key = $hash_func($key);
   }
 
-  if (Str\length($key) < _Private\SIZE_OF_SHA_256_CHUNK) {
-    $key =
-      $key.Str\repeat("\0", _Private\SIZE_OF_SHA_256_CHUNK - Str\length($key));
+  if (Str\length($key) < $block_size) {
+    $key = $key.Str\repeat("\0", $block_size - Str\length($key));
   }
 
-  $inner_pad = Str\repeat("\x36", _Private\SIZE_OF_SHA_256_CHUNK);
-  $outer_pad = Str\repeat("\x5c", _Private\SIZE_OF_SHA_256_CHUNK);
+  $inner_pad = Str\repeat("\x36", $block_size);
+  $outer_pad = Str\repeat("\x5c", $block_size);
 
   return $hash_func(
     _Private\str_bitwise_xor($outer_pad, $key).

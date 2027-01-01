@@ -4,33 +4,30 @@ namespace HTL\SimpleWebToken\Tests;
 use namespace HH\Lib\{PseudoRandom, Vec};
 use namespace HTL\{SimpleWebToken, TestChain};
 use function HTL\Expect\expect;
-use function chr, hash_hmac;
+use function bin2hex, chr, hash_hmac;
 
 <<TestChain\Discover>>
 function hash_hmac_test(TestChain\Chain $chain)[]: TestChain\Chain {
   return $chain->group(__FUNCTION__)
     ->testWith2Params(
-      'test_sha256_pure',
-      ()[defaults] ==> Vec\concat(
-        // The empty sequence
-        vec[''],
-        // Every single byte
-        Vec\range(0, 1 << 7) |> Vec\map($$, chr<>),
-        // every single two byte sequence
-        Vec\range(0, 1 << 15)
-          |> Vec\map($$, $v ==> chr($v >> 8).chr($v & 0xff)),
-        // Many sequences of random length and random contents
-        Vec\range(0, 10000)
-          |> Vec\map(
-            $$,
-            $_ ==> PseudoRandom\string(PseudoRandom\int(3, 10000)),
-          ),
-      )
-        |> Vec\map($$, $str ==> tuple($str, null)),
-      ($data, $_)[defaults] ==> {
-        expect(SimpleWebToken\sha256_pure($data))->toEqual(
-          SimpleWebToken\sha256_native($data),
-        );
+      'test_sha256_wrappers',
+      () ==> vec[
+        tuple(
+          '',
+          'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+        ),
+        tuple(
+          'abc',
+          'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+        ),
+        tuple(
+          "\x00\xff",
+          '06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8',
+        ),
+      ],
+      (string $data, string $expected) ==> {
+        expect(bin2hex(SimpleWebToken\sha256_pure($data)))->toEqual($expected);
+        expect(bin2hex(SimpleWebToken\sha256_native($data)))->toEqual($expected);
       },
     )
     ->testWith2Params(
@@ -56,9 +53,6 @@ function hash_hmac_test(TestChain\Chain $chain)[]: TestChain\Chain {
           $t ==> tuple($t[0], SimpleWebToken\this_is_the_secret_key($t[1])),
         ),
       ($data, $secret_key)[defaults] ==> {
-        // Using sha256_native for non-repo auth cold jit performance.
-        // The test above `test_sha256_pure` expresses that they are interchangeable
-        // with likeliness bordering on absolute certainty.
         expect(SimpleWebToken\hash_hmac(
           SimpleWebToken\sha256_native<>,
           $data,

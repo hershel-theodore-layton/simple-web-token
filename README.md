@@ -103,7 +103,9 @@ The Simple Web Token specification has been authored by:
 - Yaron Goland (yarong@microsoft.com)
 
 Thank you, Amosnier, for your [SHA-256 implementation in C](https://github.com/amosnier/sha-2/tree/b29613850d6e54e7159197ef42c7d22d012b6367).
-I had a lot of fun porting it to Hack by hand, back when that was how we wrote code.
+I had a lot of fun porting it to Hack by hand, back when that was how we all wrote code.
+HHVM builds from 2023 and onward don't need a handrolled SHA-256 anymore to be pure in the eyes of Hack.
+It served its purpose very well and therefore my thanks. :)
 
 I believe I have met the requirements imposed on me by the third-party licenses.
 If you spot a violation of any third-party licenses under this GitHub namespace,

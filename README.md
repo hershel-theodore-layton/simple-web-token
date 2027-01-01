@@ -84,28 +84,12 @@ claims separate from user-supplied claims. Signing serializes and signs its
 input; it does not validate reserved claims. For example, signing a claim named
 `HMACSHA256` produces a token that validation rejects.
 
-### Performance vs. purity
+### SHA-256 implementations
 
-The native functions `\hash()` and `\hash_hmac()` are not pure in HHVM version 4.172
-and below (the most recent version released to date). `\hash()` was made pure
-in October 2023. This repository includes `SimpleWebToken\sha256_pure()` as
-a replacement for `\hash()`, which is pure.
-
-When running in repo auth mode, the JIT will kick in and make the performance of
-this polyfill about 20% of the native `\hash()` function. The performance deficit
-is greater before the JIT has optimized it, especially when not running in repo
-auth mode. If you have very high traffic on your site and CPU cycles are scarce,
-you will definitely feel the hit of the unoptimized bytecodes shuffling bytes
-around. You may opt to use `SimpleWebToken\sha256_native()` to regain all
-performance, at the cost of requiring `[defaults]`.
-
-If you are running a build of HHVM@next at or after [this commit](https://github.com/facebook/hhvm/commit/9ec4a4400535521c74ebc9db47dcdf7b9785a2bc)
-from October 2023, you can pass a native wrapper with a pure context.
-
-The latest release, Oxygen, is able to run on HHVM@next. This version of
-`sha256_native` using `return hash('sha256', $data, true);` is now pure.
-You can create a pure version of `sha256_native` and hash your tokens ever
-so slightly faster.
+Both `SimpleWebToken\sha256_pure()` and `SimpleWebToken\sha256_native()` can
+be called from a pure context on HHVM 25 and 26. The default implementation
+uses Hack. Pass `SimpleWebToken\sha256_native<>` to use HHVM's built-in
+`hash()` function.
 
 ### License
 
